@@ -1,0 +1,42 @@
+{
+  "name": "directxtex-runtime",
+  "version": "0.1.0",
+  "description": "Run Microsoft's texconv, texdiag and texassemble on Windows x64 with npx.",
+  "license": "MIT",
+  "author": "Łukasz Kucharski",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kucharskill/directxtex-runtime.git"
+  },
+  "homepage": "https://github.com/kucharskill/directxtex-runtime#readme",
+  "bugs": {
+    "url": "https://github.com/kucharskill/directxtex-runtime/issues"
+  },
+  "type": "module",
+  "bin": {
+    "directxtex-runtime": "cli.js"
+  },
+  "files": [
+    "LICENSE",
+    "README.md",
+    "cli.js",
+    "modules/runtime.js",
+    "modules/process.js",
+    "modules/provider.js"
+  ],
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "check": "node --check cli.js && node --check scripts/release.mjs && npm test",
+    "check:package": "node scripts/check-package.mjs",
+    "check:windows": "node scripts/windows.mjs"
+  },
+  "dependencies": {
+    "proper-lockfile": "^4.1.2"
+  }
+}

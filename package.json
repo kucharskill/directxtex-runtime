@@ -1,6 +1,6 @@
 {
   "name": "directxtex-runtime",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Run Microsoft's texconv, texdiag and texassemble on Windows x64 with npx.",
   "license": "MIT",
   "author": "Łukasz Kucharski",

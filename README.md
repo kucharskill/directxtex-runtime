@@ -1,40 +1,58 @@
 # DirectXTex Runtime
 
-Inspect, convert and assemble textures with Microsoft's DirectXTex tools on Windows x64.
-Install x64 Node.js 22.18 or later with npm, then run this command in a folder containing `texture.dds`.
+Convert bitmaps to DDS, inspect textures and build texture arrays with Microsoft's
+DirectXTex tools on Windows x64. You need x64 Node.js 22.18 or later with npm.
 
-```powershell
-npx -y --prefer-online directxtex-runtime@latest texdiag info texture.dds
-```
-
-The report shows the image dimensions, format and mip levels. The first run downloads
-`texdiag.exe`, `texconv.exe` and `texassemble.exe` from one
-[Microsoft release](https://github.com/microsoft/DirectXTex/releases) and checks each SHA-256 digest.
-
-## Convert and assemble
-
-Create `first.dds` from a bitmap, then build a two-layer DDS array from two
-bitmaps of the same size and format.
+In a folder containing `first.bmp`, run
 
 ```powershell
 npx -y --prefer-online directxtex-runtime@latest texconv -m 1 -ft dds first.bmp
+```
+
+`texconv` writes `first.dds` in the current folder. The `-m 1` option keeps
+only the original image level.
+
+## Choose a tool
+
+Put the tool name immediately after `directxtex-runtime@latest`. Use `texconv`
+to convert images, `texdiag` to inspect them or `texassemble` to combine them.
+The remaining arguments go directly to the selected tool.
+
+Check the converted texture with `texdiag`.
+
+```powershell
+npx -y --prefer-online directxtex-runtime@latest texdiag info first.dds
+```
+
+The report shows the image dimensions, format and `mipLevels = 1`.
+
+To build a two-layer texture array, add a second bitmap named `second.bmp`
+with the same dimensions and format as `first.bmp`.
+
+```powershell
 npx -y --prefer-online directxtex-runtime@latest texassemble array -o layers.dds first.bmp second.bmp
 npx -y --prefer-online directxtex-runtime@latest texdiag info layers.dds
 ```
 
-The first argument selects the tool. Everything after it goes to that tool,
-including help options such as `texconv --help`. The program uses your working
-directory and standard streams. The wrapper returns the program's exit code.
-Use `--help` or `--version` before selecting a tool for wrapper usage or version.
-Diagnostics go to stderr.
+`texassemble` creates `layers.dds`. The report for this file shows
+`dimension = 2DArray` and `arraySize = 2`.
+
+Use `texconv --help` for the converter's options. Use `--help` or `--version`
+in place of a tool name for the wrapper's usage or version. Each tool inherits
+your working directory and standard streams. The wrapper returns the tool's
+exit code and sends its own diagnostics to stderr.
 
 ## Versions and offline use
 
-`@latest` selects the npm wrapper. The three tools share a separate cache in
-`%LOCALAPPDATA%\directxtex-runtime\Cache`. The next run at least 24 hours after
-the previous check looks for a stable DirectXTex release. If an update fails,
-the last verified set remains available. A failed check also starts a 24-hour
-interval. Missing or damaged files can be repaired from saved release metadata.
+`@latest` selects the npm wrapper. The first time you run any tool, the wrapper
+downloads all three executables from one stable
+[Microsoft release](https://github.com/microsoft/DirectXTex/releases), verifies
+each SHA-256 digest and saves the tools in `%LOCALAPPDATA%\directxtex-runtime\Cache`.
+
+By default, the next tool invocation at least 24 hours after the last check
+looks for an update. All three tools share this interval, even after a failed
+check. A verified update takes effect on that invocation. If the update fails,
+the wrapper keeps using the previous verified set when available.
 
 | Environment variable | Use |
 | --- | --- |
@@ -47,7 +65,7 @@ Then use npm's offline option as well.
 
 ```powershell
 $env:DIRECTXTEX_OFFLINE = 'true'
-npx -y --offline directxtex-runtime@latest texdiag info texture.dds
+npx -y --offline directxtex-runtime@latest texdiag info first.dds
 Remove-Item Env:DIRECTXTEX_OFFLINE
 ```
 
